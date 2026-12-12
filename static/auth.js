@@ -7,7 +7,7 @@
   var SESSION_KEY = 'photogen_session';
   var RETURN_KEY = 'photogen_return_path';
   // Only these same-site pages can be returned to after sign-in.
-  var RETURN_PATHS = ['/shoot', '/campaigns', '/app', '/settings/billing'];
+  var RETURN_PATHS = ['/shoot', '/settings/billing'];
   var DEFAULT_RETURN = '/shoot';
 
   function safePath(path) {

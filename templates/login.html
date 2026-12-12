@@ -21,7 +21,6 @@
     <h1 id="signed-in-title">You&rsquo;re signed in</h1>
     <p class="auth-lede">You have <strong id="credits"></strong> to use. Your session lasts {{ session_days }} days on this device.</p>
     <a class="auth-btn" id="continue" href="/shoot">Start a photoshoot</a>
-    <p class="auth-alt">Or <a href="/campaigns">open Campaign Factory</a></p>
   </section>
 
   <section id="request" aria-labelledby="signin-title">
@@ -58,7 +57,7 @@
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
-  var labels = { '/shoot': 'Start a photoshoot', '/campaigns': 'Open Campaign Factory', '/app': 'Open Prompt Studio', '/settings/billing': 'Back to billing' };
+  var labels = { '/shoot': 'Start a photoshoot', '/settings/billing': 'Back to billing' };
 
   PhotogenAuth.rememberReturnPath();
   PhotogenAuth.linkRequestForm({

@@ -33,10 +33,10 @@ This isn't a hit piece on Photoroom. It's a straight comparison so you can pick 
 | Cut out a background for a product page | ✅ Perfect fit | Overkill — costs more and the result is the same |
 | Hero shot on a clean studio background | ✅ Mature, fast | ✅ Also good — uses real product compositing |
 | Five lifestyle scenes in different contexts | ❌ Not really its thing | ✅ Built for this |
-| Amazon main image (white BG, 1:1) | ✅ | ✅ via the [Amazon main image · Coffee](https://photogen.ashbi.ca/app?template=amazon-hero-coffee) template |
-| Pinterest pin (9:16) | ✅ | ✅ via the [Pinterest pin · Skincare](https://photogen.ashbi.ca/app?template=pinterest-pin-skincare) template |
-| Email header (16:9) | ✅ | ✅ via the [Email header · Launch](https://photogen.ashbi.ca/app?template=email-header-launch) template |
-| TikTok thumbnail (9:16) | ✅ | ✅ via the [TikTok thumbnail](https://photogen.ashbi.ca/app?template=tiktok-thumbnail) template |
+| Amazon main image (white BG, 1:1) | ✅ | ✅ The white-background shot in every [photoshoot](https://photogen.ashbi.ca/shoot) |
+| Pinterest pin (9:16) | ✅ | ✅ The 9:16 story ad in every photoshoot |
+| Email header (16:9) | ✅ | ✅ The 16:9 hero banner in every photoshoot |
+| TikTok thumbnail (9:16) | ✅ | ✅ The 9:16 story ad in every photoshoot |
 | Make a small change to an existing photo (e.g. change background) | ✅ Strong | ❌ Weak — Photogen generates from scratch |
 | Pre-built brand assets for a team | ✅ Strong (with paid team plan) | ❌ Coming in 2026 |
 
@@ -50,4 +50,4 @@ This isn't a hit piece on Photoroom. It's a straight comparison so you can pick 
 
 If you mostly need **clean cutouts and product-page PNGs**, Photoroom is great. If you need **lifestyle scenes and ad creative at scale**, Photogen is the better fit. A lot of brands we talk to use both — Photoroom for the product page, Photogen for the launch campaign.
 
-Try Photogen free with [the Amazon main image template](https://photogen.ashbi.ca/app?template=amazon-hero-coffee) — your first 5 generations are on us, no signup required for the shared demo key.
+Try Photogen free: [start a photoshoot](https://photogen.ashbi.ca/shoot). New accounts get free trial credits.

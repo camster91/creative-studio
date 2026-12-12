@@ -181,14 +181,13 @@ class TestBlogPost:
 
     def test_seo_to_product_cta_when_template_id_set(self, cs):
         """Posts with a template_id in frontmatter get a CTA button
-        linking to the editor with the template pre-loaded. This is
-        the SEO-to-product funnel."""
+        linking to the photoshoot. This is the SEO-to-product funnel."""
         r = cs.app.test_client().get("/blog/photoroom-vs-photogen")
         body = r.get_data(as_text=True)
         # The seed post has template_id: amazon-hero-coffee
         assert 'class="cta"' in body
-        assert "Try this template" in body
-        assert "template=amazon-hero-coffee" in body
+        assert '<a href="/shoot">Start a photoshoot in Photogen' in body
+        assert "/app?template=" not in body
 
     def test_post_no_cta_when_template_id_missing(self, tmp_path, monkeypatch):
         """Posts without a template_id don't get the CTA — there's
