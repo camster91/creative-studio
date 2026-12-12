@@ -1781,6 +1781,7 @@ app.register_blueprint(
         jobs_lock=_jobs_lock,
         get_output_dir=lambda: OUTPUT_DIR,
         rate_limited=rate_limited,
+        free_trial_credits=_FREE_TRIAL_CREDITS,
     )
 )
 app.register_blueprint(

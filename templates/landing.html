@@ -24,8 +24,13 @@
       <div class="hero-eyebrow">AI product photoshoots for CPG and DTC brands</div>
       <h1>One product photo in. <span>A full photoshoot out.</span><br>No prompts to write.</h1>
       <p class="hero-sub">Upload your product, pick a vibe, hit go. Get a hero banner, a lifestyle shot, square, portrait and story ads, and a clean white-background cutout, sized for every channel.</p>
+      <div class="hero-cta" id="heroSignup">
+        <a href="/signup" class="hero-btn" id="heroTryFree" style="text-decoration:none;display:inline-block;">Try it free</a>
+        <span class="hero-note">Have an account? <a href="/login" id="heroSignIn">Sign in</a></span>
+      </div>
+      <p class="hero-note" id="heroTrialNote">Start with {{ free_trial_credits }} free credits. No card needed.</p>
       <div class="hero-cta">
-        <a href="/shoot" class="hero-btn" style="text-decoration:none;display:inline-block;">Start a photoshoot</a>
+        <a href="/shoot" class="hero-note">Signed in? Start a photoshoot</a>
         <a href="/campaigns" class="hero-note">Need brand rules and approved claims? Build a campaign</a>
         <a href="/app" class="hero-note">Prefer writing prompts? Open the advanced studio</a>
       </div>
@@ -189,7 +194,7 @@
           </ul>
         </div>
       </div>
-      <p class="pricing-sub">New accounts start with 5 free trial credits. Prefer to pay Google directly? Add your own Gemini API key and generations don't use credits. Plans are subject to the <a href="/terms">Terms of Service</a>.</p>
+      <p class="pricing-sub">New accounts start with {{ free_trial_credits }} free trial credits. Prefer to pay Google directly? Add your own Gemini API key and generations don't use credits. Plans are subject to the <a href="/terms">Terms of Service</a>.</p>
     </div>
   </div>
 
@@ -224,17 +229,13 @@
 
 
 
-  <!-- Waitlist -->
-  <div class="cta-banner" id="waitlist" style="background:linear-gradient(135deg, rgba(108,99,255,.15), rgba(255,107,138,.1));">
+  <!-- Sign-up call to action (replaces the old waitlist form; /api/waitlist stays for existing data) -->
+  <div class="cta-banner" id="get-started" style="background:linear-gradient(135deg, rgba(108,99,255,.15), rgba(255,107,138,.1));">
     <div class="cta-inner">
-      <h2>Get product updates</h2>
-      <p>Join the list for material Campaign Factory updates. We will only email when there is something useful to share.</p>
-      <form id="waitlistForm" class="waitlist-form" autocomplete="off">
-        <input type="email" id="waitlistEmail" name="email" required
-               placeholder="you@yourbrand.com" aria-label="Email" />
-        <button type="submit" class="hero-btn" id="waitlistSubmit">Join the waitlist</button>
-      </form>
-      <p id="waitlistMsg" class="waitlist-msg" style="margin-top:16px;font-size:14px;opacity:0;"></p>
+      <h2>Try Photogen free</h2>
+      <p>Sign up with your email and get {{ free_trial_credits }} free credits. No card needed.</p>
+      <a href="/signup" class="hero-btn" style="text-decoration:none;display:inline-block;">Try it free</a>
+      <p class="hero-note" style="margin-top:16px;">Have an account? <a href="/login">Sign in</a></p>
     </div>
   </div>
 
@@ -268,49 +269,5 @@
   </div>
 </footer>
 
-<script>
-(function () {
-  var form = document.getElementById('waitlistForm');
-  if (!form) return;
-  var email = document.getElementById('waitlistEmail');
-  var msg = document.getElementById('waitlistMsg');
-  var submit = document.getElementById('waitlistSubmit');
-  form.addEventListener('submit', function (e) {
-    e.preventDefault();
-    submit.disabled = true;
-    submit.textContent = 'Joining…';
-    var val = (email.value || '').trim();
-    if (!val || val.indexOf('@') < 0) {
-      msg.textContent = 'Please enter a valid email.';
-      msg.style.opacity = '1';
-      submit.disabled = false;
-      submit.textContent = 'Join the waitlist';
-      return;
-    }
-    fetch('/api/waitlist', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({email: val, source: 'landing-page'}),
-    }).then(function (r) { return r.json().then(function (j) { return {ok: r.ok, j: j}; }); })
-      .then(function (r) {
-        if (r.ok) {
-          msg.textContent = "You're on the list. We'll be in touch.";
-          msg.style.opacity = '1';
-          submit.textContent = 'On the list';
-        } else {
-          msg.textContent = r.j.error || 'Something went wrong. Try again?';
-          msg.style.opacity = '1';
-          submit.disabled = false;
-          submit.textContent = 'Join the waitlist';
-        }
-      }).catch(function () {
-        msg.textContent = 'Network error. Try again?';
-        msg.style.opacity = '1';
-        submit.disabled = false;
-        submit.textContent = 'Join the waitlist';
-      });
-  });
-})();
-</script>
 </body>
 </html>

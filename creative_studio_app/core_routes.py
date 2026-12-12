@@ -18,12 +18,15 @@ def create_blueprint(
     jobs_lock,
     get_output_dir: Callable,
     rate_limited: Callable,
+    free_trial_credits: int,
 ) -> Blueprint:
     blueprint = Blueprint("core", __name__)
 
     @blueprint.get("/")
     def index():
-        return render_template(landing_template)
+        # The trial size comes from the same setting that grants credits at
+        # sign-in, so the home page never promises a different number.
+        return render_template(landing_template, free_trial_credits=free_trial_credits)
 
     @blueprint.get("/app")
     def editor():
