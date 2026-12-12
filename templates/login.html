@@ -3,59 +3,112 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Login — Photogen</title>
+<title>Sign in — Photogen</title>
+<meta name="robots" content="noindex">
 <link rel="stylesheet" href="/static/app.css">
-<style>
-  body { font: 16px/1.5 -apple-system, system-ui, sans-serif; max-width: 420px; margin: 80px auto; padding: 0 24px; color: var(--text, #1a1a1a); background: var(--bg, #fafafa); }
-  h1 { font-size: 28px; margin: 0 0 8px; }
-  p { color: var(--text-2, #333); font-size: 14px; margin: 0 0 24px; }
-  input { width: 100%; padding: 12px 14px; border: 1px solid var(--border, #ccc); border-radius: 8px; font-size: 16px; margin-bottom: 16px; box-sizing: border-box; }
-  button { width: 100%; padding: 12px; background: var(--accent, #6c63ff); color: #fff; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; }
-  .result { margin-top: 24px; font-size: 14px; color: var(--text-2); padding: 16px; background: var(--surface, #f5f5f5); border-radius: 8px; }
-  .result code { font: 13px ui-monospace, SF Mono, monospace; display: block; margin-top: 8px; word-break: break-all; }
-  .back { margin-bottom: 24px; font-size: 14px; }
-  a { color: var(--accent, #6c63ff); }
-</style>
+<link rel="stylesheet" href="/static/auth.css">
 </head>
-<body>
-<p class="back"><a href="/">&larr; Photogen</a></p>
-<h1>Login</h1>
-<p>Open the sign-in link from your email. If you copied only the token, paste it below.</p>
-<form id="form">
-  <input type="text" id="token-input" name="token" required placeholder="Paste token here" aria-label="Magic link token">
-  <button type="submit">Login</button>
-</form>
-<div id="result" class="result" hidden>
-  <p><strong>You're signed in.</strong> Your session is active for 7 days.</p>
-  <p style="margin-top:12px;">Credits remaining: <strong id="credits"></strong></p>
-  <p style="margin-top:12px;"><a href="/shoot">Start a photoshoot →</a></p>
-  <p style="margin-top:8px;"><a href="/campaigns">Open Campaign Factory</a></p>
-</div>
+<body class="auth-page">
+<main class="auth">
+  <p class="auth-back"><a href="/">&larr; Photogen</a></p>
+
+  <section id="signing-in" hidden aria-live="polite">
+    <h1>Signing you in&hellip;</h1>
+    <p class="auth-lede">One moment.</p>
+  </section>
+
+  <section id="signed-in" hidden tabindex="-1" aria-labelledby="signed-in-title">
+    <h1 id="signed-in-title">You&rsquo;re signed in</h1>
+    <p class="auth-lede">You have <strong id="credits"></strong> to use. Your session lasts {{ session_days }} days on this device.</p>
+    <a class="auth-btn" id="continue" href="/shoot">Start a photoshoot</a>
+    <p class="auth-alt">Or <a href="/campaigns">open Campaign Factory</a></p>
+  </section>
+
+  <section id="request" aria-labelledby="signin-title">
+    <h1 id="signin-title">Sign in</h1>
+    <p class="auth-lede">Enter your email and we&rsquo;ll send you a sign-in link. No password needed.</p>
+    <form id="form" class="auth-form" novalidate>
+      <label for="email">Email</label>
+      <input type="email" id="email" name="email" required autocomplete="email" placeholder="you@brand.com" aria-describedby="error">
+      <p id="error" class="auth-error" role="alert"></p>
+      <button type="submit" id="submit" class="auth-btn">Email me a sign-in link</button>
+    </form>
+    <p class="auth-alt">New to Photogen? <a href="/signup">Sign up free</a> and get {{ free_trial_credits }} credits.</p>
+    <details class="auth-token">
+      <summary>Have a token from the email instead?</summary>
+      <form id="token-form" class="auth-form">
+        <label for="token-input">Sign-in token</label>
+        <input type="text" id="token-input" name="token" required autocomplete="off" spellcheck="false" placeholder="Paste token here">
+        <button type="submit" class="auth-btn auth-btn--quiet">Sign in with token</button>
+      </form>
+    </details>
+  </section>
+
+  <section id="sent" class="auth-sent" hidden aria-labelledby="sent-title" tabindex="-1">
+    <h1 id="sent-title">Check your inbox</h1>
+    <p class="auth-lede">We sent a sign-in link to <strong id="sent-email"></strong>. Open it on this device. The link works once and expires in {{ magic_link_minutes }} minutes.</p>
+    <p class="auth-alt">Nothing yet? Check spam or promotions, or <button type="button" class="auth-linkbtn" id="resend">send another link</button>.</p>
+    <p class="auth-alt"><button type="button" class="auth-linkbtn" id="change">Use a different email</button></p>
+    <p id="resend-status" class="auth-note" role="status"></p>
+  </section>
+
+  <p class="auth-legal"><a href="/privacy">Privacy</a> &middot; <a href="/terms">Terms</a></p>
+</main>
+<script src="/static/auth.js"></script>
 <script>
-async function signIn(token) {
-  if (!token) return;
-  var r = await fetch('/login', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({token:token})});
-  var body = await r.json();
-  if (r.ok) {
-    document.getElementById('credits').textContent = body.credits_remaining;
-    document.getElementById('result').hidden = false;
-    localStorage.setItem('photogen_session', body.session_token);
-    document.getElementById('form').hidden = true;
-  } else {
-    alert(body.error || 'Error logging in');
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var labels = { '/shoot': 'Start a photoshoot', '/campaigns': 'Open Campaign Factory', '/app': 'Open Prompt Studio', '/settings/billing': 'Back to billing' };
+
+  PhotogenAuth.rememberReturnPath();
+  PhotogenAuth.linkRequestForm({
+    form: $('form'),
+    email: $('email'),
+    button: $('submit'),
+    error: $('error'),
+    idleLabel: 'Email me a sign-in link',
+    request: $('request'),
+    sent: $('sent'),
+    sentEmail: $('sent-email'),
+    resend: $('resend'),
+    change: $('change'),
+    resendStatus: $('resend-status'),
+  });
+
+  function finish(token) {
+    $('request').hidden = true;
+    $('signing-in').hidden = false;
+    PhotogenAuth.signIn(token).then(function (result) {
+      $('signing-in').hidden = true;
+      if (!result.ok) {
+        $('request').hidden = false;
+        $('error').textContent = result.message;
+        $('email').focus();
+        return;
+      }
+      var credits = Number(result.credits) || 0;
+      var next = PhotogenAuth.takeReturnPath();
+      $('credits').textContent = credits + (credits === 1 ? ' credit' : ' credits');
+      $('continue').href = next;
+      $('continue').textContent = labels[next] || labels['/shoot'];
+      $('signed-in').hidden = false;
+      $('signed-in').focus();
+    });
   }
-}
-document.getElementById('form').addEventListener('submit', async function(e) {
-  e.preventDefault();
-  await signIn(document.getElementById('token-input').value.trim());
-});
-var fragment = new URLSearchParams(location.hash.slice(1));
-var emailedToken = fragment.get('token') || '';
-if (emailedToken) {
-  history.replaceState(null, '', location.pathname);
-  document.getElementById('token-input').value = emailedToken;
-  signIn(emailedToken);
-}
+
+  $('token-form').addEventListener('submit', function (event) {
+    event.preventDefault();
+    var token = $('token-input').value.trim();
+    if (token) finish(token);
+  });
+
+  var emailedToken = new URLSearchParams(window.location.hash.slice(1)).get('token') || '';
+  if (emailedToken) {
+    // Keep the single-use token out of history and screenshots.
+    history.replaceState(null, '', window.location.pathname);
+    finish(emailedToken);
+  }
+})();
 </script>
 </body>
 </html>

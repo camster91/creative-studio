@@ -1962,6 +1962,9 @@ app.register_blueprint(
         signup_enabled=lambda: os.environ.get(
             "CREATIVE_SIGNUP_ENABLED", "true"
         ).lower() in ("1", "true", "yes"),
+        free_trial_credits=_FREE_TRIAL_CREDITS,
+        magic_link_minutes=_MAGIC_LINK_MINUTES,
+        session_days=_SESSION_DAYS,
     )
 )
 app.register_blueprint(
