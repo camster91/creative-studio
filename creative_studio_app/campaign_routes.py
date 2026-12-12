@@ -4,7 +4,7 @@ from collections.abc import Callable
 
 import hashlib
 
-from flask import Blueprint, jsonify, render_template, request, send_file
+from flask import Blueprint, jsonify, redirect, request, send_file
 
 
 def create_blueprint(*, current_session: Callable, create_campaign: Callable, list_campaigns: Callable,
@@ -31,7 +31,9 @@ def create_blueprint(*, current_session: Callable, create_campaign: Callable, li
 
     @blueprint.get("/campaigns")
     def campaign_factory():
-        return render_template("campaigns.html")
+        # The Campaign Factory screen is retired for users: old bookmarks
+        # land on the photoshoot. The API and stored campaigns are kept.
+        return redirect("/shoot", code=302)
 
     @blueprint.post("/api/campaigns")
     @rate_limited

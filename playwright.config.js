@@ -20,7 +20,7 @@ module.exports = defineConfig({
   },
   webServer: {
     command: 'RATE_LIMIT_PER_MINUTE=1000 CREATIVE_DATA_DIR=/tmp/creative-studio-browser-test CREATIVE_OUTPUT_DIR=/tmp/creative-studio-browser-output .venv/bin/python scripts/creative-studio-web.py --host 127.0.0.1 --port 5173',
-    url: 'http://127.0.0.1:5173/app',
+    url: 'http://127.0.0.1:5173/shoot',
     reuseExistingServer: !process.env.CI,
     timeout: 30_000,
   },

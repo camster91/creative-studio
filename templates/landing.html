@@ -3,15 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Photogen Campaign Factory — CPG Creative Production</title>
-<meta name="description" content="Turn verified brand and product inputs into a ready-to-generate CPG campaign work order — without steering an open-ended chatbot.">
-<meta property="og:title" content="Photogen Campaign Factory — CPG Creative Production">
-<meta property="og:description" content="Define product truth, pass a visible readiness gate, and generate traceable campaign creative for CPG channels.">
+<title>Photogen — AI Product Photoshoots for CPG and DTC Brands</title>
+<meta name="description" content="Upload one product photo, pick a vibe and press Go. Get a hero banner, lifestyle shot, square, portrait and story ads, and a white-background cutout.">
+<meta property="og:title" content="Photogen — AI Product Photoshoots for CPG and DTC Brands">
+<meta property="og:description" content="One product photo in. A full photoshoot out, sized for every channel. No prompts to write.">
 <meta property="og:type" content="product">
 <meta property="og:url" content="https://photogen.ashbi.ca">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Photogen Campaign Factory">
-<meta name="twitter:description" content="A guided CPG workflow from product truth to campaign generation.">
+<meta name="twitter:title" content="Photogen — AI Product Photoshoots">
+<meta name="twitter:description" content="One product photo in. A full photoshoot out, sized for every channel.">
 <link rel="canonical" href="https://photogen.ashbi.ca">
 <link rel="stylesheet" href="/static/app.css">
 </head>
@@ -26,8 +26,6 @@
       <p class="hero-sub">Upload your product, pick a vibe, hit go. Get a hero banner, a lifestyle shot, square, portrait and story ads, and a clean white-background cutout, sized for every channel.</p>
       <div class="hero-cta">
         <a href="/shoot" class="hero-btn" style="text-decoration:none;display:inline-block;">Start a photoshoot</a>
-        <a href="/campaigns" class="hero-note">Need brand rules and approved claims? Build a campaign</a>
-        <a href="/app" class="hero-note">Prefer writing prompts? Open the advanced studio</a>
       </div>
       <div class="hero-stats">
         <div class="stat"><span class="stat-num">01</span><span class="stat-lbl">Brand Passport</span></div>
@@ -72,44 +70,44 @@
     </div>
   </div>
 
-  <!-- Try-a-prompt gallery — deep links into /app with preset + ratio + prompt -->
+  <!-- Formats gallery — every card opens the photoshoot -->
   <div class="showcase-section" id="showcase">
     <div class="showcase-inner">
       <div class="showcase-head">
-        <h2>Direct control when you need it.</h2>
-        <p>Campaign Factory is the guided path. Prompt Studio remains available for quick concepts and detailed iteration.</p>
+        <h2>Sized for every channel.</h2>
+        <p>Every photoshoot comes back in the shapes your store, socials and ads need.</p>
       </div>
       <div class="showcase-grid">
-        <a class="showcase-card" href="/app?preset=studio&ratio=1:1&prompt=Artisan%20coffee%20bag%20on%20a%20clean%20wooden%20shelf%2C%20warm%20overhead%20track%20lighting%2C%20soft%20shadow%20underneath">
+        <a class="showcase-card" href="/shoot">
           <div class="showcase-img ratio-1-1"><div class="showcase-placeholder"><span>1:1</span><b>Amazon / Square</b></div></div>
           <div class="showcase-meta">
             <span class="showcase-label">Studio · Coffee bag</span>
-            <span class="showcase-tags">1:1 · $0.04 · Balanced</span>
+            <span class="showcase-tags">1:1</span>
           </div>
         </a>
-        <a class="showcase-card" href="/app?preset=inhand&ratio=4:5&prompt=Hand%20holding%20a%20protein%20tub%2C%20natural%20daylight%2C%20shallow%20depth%20of%20field%2C%20soft%20background%20blur">
+        <a class="showcase-card" href="/shoot">
           <div class="showcase-img ratio-4-5"><div class="showcase-placeholder"><span>4:5</span><b>Instagram Feed</b></div></div>
           <div class="showcase-meta">
             <span class="showcase-label">In-hand · Protein tub</span>
-            <span class="showcase-tags">4:5 · $0.04 · Balanced</span>
+            <span class="showcase-tags">4:5</span>
           </div>
         </a>
-        <a class="showcase-card" href="/app?preset=lifestyle&ratio=9:16&prompt=Skincare%20bottle%20on%20a%20wet%20stone%20slab%2C%20natural%20light%2C%20soft%20steam%20rising%2C%20editorial%20vertical%20composition">
+        <a class="showcase-card" href="/shoot">
           <div class="showcase-img ratio-9-16"><div class="showcase-placeholder"><span>9:16</span><b>Pinterest Pin</b></div></div>
           <div class="showcase-meta">
             <span class="showcase-label">Lifestyle · Skincare</span>
-            <span class="showcase-tags">9:16 · $0.04 · Balanced</span>
+            <span class="showcase-tags">9:16</span>
           </div>
         </a>
-        <a class="showcase-card" href="/app?preset=action&ratio=16:9&prompt=Sneaker%20mid-stride%20on%20wet%20concrete%2C%20dramatic%20side%20lighting%2C%20frozen%20motion%2C%20editorial%20wide%20composition">
+        <a class="showcase-card" href="/shoot">
           <div class="showcase-img ratio-16-9"><div class="showcase-placeholder"><span>16:9</span><b>Email Banner</b></div></div>
           <div class="showcase-meta">
             <span class="showcase-label">Action · Sneaker</span>
-            <span class="showcase-tags">16:9 · $0.04 · Balanced</span>
+            <span class="showcase-tags">16:9</span>
           </div>
         </a>
       </div>
-      <p class="showcase-foot">These cards are pre-loaded prompt examples, not customer work or evidence of generated results.</p>
+      <p class="showcase-foot">These cards show example formats, not customer work or evidence of generated results.</p>
     </div>
   </div>
 
@@ -200,15 +198,15 @@
       <div class="faq-list">
         <details class="faq-item">
           <summary>How is this different from a general image chatbot?</summary>
-          <p>Campaign Factory starts with structured brand rules, verified product facts, approved claims, and a bounded work order. A deterministic readiness gate catches missing inputs before the request reaches the image provider. Prompt Studio remains available when direct control is useful.</p>
+          <p>You don't write prompts. Upload one product photo, pick a vibe and press Go. Photogen builds each scene around your real product and returns a full pack sized for every channel.</p>
         </details>
         <details class="faq-item">
           <summary>Can I publish generated images without review?</summary>
           <p>No automated image system can guarantee packaging, claims, or channel compliance. Review every output against the real pack, approved claim set, required disclosures, and destination requirements before publication.</p>
         </details>
         <details class="faq-item">
-          <summary>Where do my campaign inputs go?</summary>
-          <p>Brand, product, and work-order records are stored in Photogen's owner-scoped application database. Generation requests and supplied images are sent to the configured image provider. See the Privacy page for the current data flow and retention description.</p>
+          <summary>Where do my photos go?</summary>
+          <p>Your account and photoshoot records are stored in Photogen's owner-scoped application database. The product photo you upload is sent to the configured image provider to make your shots. See the Privacy page for the current data flow and retention description.</p>
         </details>
         <details class="faq-item">
           <summary>What about my API key — is it safe?</summary>
@@ -241,9 +239,9 @@
   <!-- CTA Banner -->
   <div class="cta-banner">
     <div class="cta-inner">
-      <h2>Turn the next brief into a ready work order.</h2>
-      <p>Start with verified product truth, make gaps visible, and generate only after the campaign is ready.</p>
-      <a href="/campaigns" class="hero-btn" style="text-decoration:none;display:inline-block;">Open Campaign Factory →</a>
+      <h2>One product photo in. A full photoshoot out.</h2>
+      <p>Upload your product, pick a vibe and press Go.</p>
+      <a href="/shoot" class="hero-btn" style="text-decoration:none;display:inline-block;">Start a photoshoot →</a>
     </div>
   </div>
 

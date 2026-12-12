@@ -67,7 +67,7 @@ def create_blueprint(get_content_dir: Callable[[], Path]) -> Blueprint:
             "publisher": {"@type": "Organization", "name": "Photogen"},
         }).replace("</", "<\\/")
         call_to_action = (
-            f'<p class="cta"><a href="/app?template={html.escape(post["template_id"])}">Try this template in Photogen →</a></p>'
+            '<p class="cta"><a href="/shoot">Start a photoshoot in Photogen →</a></p>'
             if post.get("template_id") else ""
         )
         tags = "".join(f"<span>{html.escape(tag)}</span> " for tag in post["tags"])
