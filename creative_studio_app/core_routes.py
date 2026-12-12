@@ -4,7 +4,7 @@ import urllib.error
 import urllib.request
 from collections.abc import Callable
 
-from flask import Blueprint, jsonify, render_template, request, send_from_directory
+from flask import Blueprint, jsonify, redirect, render_template, request, send_from_directory
 
 
 def create_blueprint(
@@ -30,7 +30,9 @@ def create_blueprint(
 
     @blueprint.get("/app")
     def editor():
-        return render_template(app_template)
+        # The advanced (prompt) studio is retired for users: old bookmarks
+        # land on the photoshoot. app_template stays on disk, unused.
+        return redirect("/shoot", code=302)
 
     @blueprint.get("/api/jobs/<job_id>")
     @rate_limited
