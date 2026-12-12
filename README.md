@@ -75,7 +75,7 @@ export GEMINI_API_KEY="your-key"
 .venv/bin/python scripts/creative-studio-web.py --port 5173
 ```
 
-Then open http://localhost:5173. The editor is at `/app` and the Campaign Factory at `/campaigns`.
+Then open http://localhost:5173. The photoshoot is at `/shoot`. (`/app` and `/campaigns` are retired and redirect there.)
 
 Or run it in Docker:
 

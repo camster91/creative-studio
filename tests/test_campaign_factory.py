@@ -95,11 +95,12 @@ def complete_payload():
     }
 
 
-def test_page_exists(cs):
+def test_page_redirects_to_photoshoot(cs):
+    """The Campaign Factory screen is retired for users; the API below
+    and stored campaigns stay."""
     response = cs.app.test_client().get("/campaigns")
-    assert response.status_code == 200
-    assert b"Campaign Factory" in response.data
-    assert b'href="/signup"' in response.data
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith("/shoot")
 
 
 def test_anonymous_api_is_rejected(cs):

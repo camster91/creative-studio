@@ -274,21 +274,23 @@ class TestPageRoutes:
             assert "Generate Image" not in html
             assert "dropzone" not in html
 
-    def test_app_route_serves_editor(self):
+    def test_retired_screens_redirect_to_photoshoot(self):
+        """The advanced studio and Campaign Factory are retired for users;
+        old bookmarks land on the photoshoot instead of a 404."""
         with cs.app.test_client() as c:
-            r = c.get("/app")
-            assert r.status_code == 200
-            html = r.get_data(as_text=True)
-            assert "dropzone" in html
-            assert "Generate" in html  # "Generate" button label
-            assert "hero-section" not in html
-            assert "landing-footer" not in html
+            for path in ("/app", "/app?template=amazon-hero-coffee", "/campaigns"):
+                r = c.get(path)
+                assert r.status_code == 302, path
+                assert r.headers["Location"].endswith("/shoot"), path
 
-    def test_landing_ctas_link_to_app(self):
+    def test_no_links_to_retired_screens(self):
+        """New users only see the photoshoot: no page links to /app or
+        /campaigns any more."""
         with cs.app.test_client() as c:
-            r = c.get("/")
-            html = r.get_data(as_text=True)
-            assert 'href="/app"' in html
+            for page in ("/", "/shoot", "/login", "/signup", "/settings/billing"):
+                html = c.get(page).get_data(as_text=True)
+                assert 'href="/app' not in html, page
+                assert 'href="/campaigns' not in html, page
 
     def test_static_assets_served(self):
         with cs.app.test_client() as c:
@@ -296,35 +298,6 @@ class TestPageRoutes:
                 r = c.get(path)
                 assert r.status_code == 200, f"{path} returned {r.status_code}"
                 assert len(r.get_data()) > 100
-
-    def test_app_viewport_meta(self):
-        """App must have viewport meta tag for proper mobile rendering."""
-        with cs.app.test_client() as c:
-            html = c.get("/app").get_data(as_text=True)
-            assert 'name="viewport"' in html
-            assert "width=device-width" in html
-
-    def test_app_has_hamburger_menu(self):
-        """Mobile UI requires a hamburger menu and a hidden mobile nav drawer."""
-        with cs.app.test_client() as c:
-            html = c.get("/app").get_data(as_text=True)
-            assert 'id="menuToggle"' in html
-            assert 'id="mobileMenu"' in html
-
-    def test_app_has_collapsible_panels(self):
-        """Panels should be marked collapsible so they fold on mobile.
-
-        Note: the current design uses a compact, non-collapsible layout that
-        works on both desktop and mobile without needing JS-controlled collapse.
-        This test now verifies that the editor exposes the core field groups
-        (product, scene, output settings) in a single visible flow.
-        """
-        with cs.app.test_client() as c:
-            html = c.get("/app").get_data(as_text=True)
-            assert 'class="field-group"' in html, "Missing field-group sections"
-            assert html.count('class="field-group"') >= 3, "Need at least 3 field groups"
-            assert 'data-toggle' not in html or html.count('data-toggle') == 0, \
-                "Old collapsible data-toggle markers should be removed"
 
     def test_app_16px_inputs_no_ios_zoom(self):
         """Inputs/textareas should be 16px font-size to prevent iOS auto-zoom."""
@@ -355,21 +328,9 @@ class TestPageRoutes:
             assert 'href="/shoot"' in html
             assert "Start a photoshoot" in html
             assert "No prompts to write" in html
-            assert 'href="/campaigns"' in html
-            assert 'href="/app"' in html
-            assert "Build a campaign" in html
-
-    def test_app_has_scene_types(self):
-        """The 5 scene types (In-hand, Studio, Action, Lifestyle, With props)
-        should be present as scene-type chips, not the old Amazon/IG preset list.
-        """
-        with cs.app.test_client() as c:
-            html = c.get("/app").get_data(as_text=True)
-            for scene in ["In-hand", "Studio", "Action", "Lifestyle", "With props"]:
-                assert scene in html, f"Missing scene type: {scene}"
-            # Old preset names should be gone
-            assert "Amazon white" not in html, "Old 'Amazon white' preset should be removed"
-            assert "Email banner" not in html, "Old 'Email banner' preset should be removed"
+            assert 'href="/campaigns"' not in html
+            assert 'href="/app' not in html
+            assert "Build a campaign" not in html
 
     def test_app_has_bento_output_grid(self):
         """The output grid should have bento layout classes for asymmetric layouts."""
@@ -387,13 +348,6 @@ class TestPageRoutes:
             css = r.get_data(as_text=True)
             assert ".output-cell.is-source" in css, "Missing source tile style"
             assert ".source-badge" in css, "Missing source badge style"
-
-    def test_app_has_scene_set_button(self):
-        """The 'Generate all 5 scenes' button should be present in the editor."""
-        with cs.app.test_client() as c:
-            html = c.get("/app").get_data(as_text=True)
-            assert 'id="sceneSetBtn"' in html
-            assert "Generate all 5 scenes" in html
 
     def test_scene_set_endpoint_requires_byok(self):
         """POST /api/scene-set without a key must return 402 (BYOK gate)."""
