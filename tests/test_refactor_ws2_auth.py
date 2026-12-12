@@ -194,7 +194,7 @@ class TestMagicLinkLogin:
     def test_return_paths_are_same_site_allowlist(self):
         """After sign-in we only send people to known app pages."""
         script = (REPO / "static" / "auth.js").read_text()
-        assert "var RETURN_PATHS = ['/shoot', '/campaigns', '/app', '/settings/billing'];" in script
+        assert "var RETURN_PATHS = ['/shoot', '/settings/billing'];" in script
         assert "ref.origin !== window.location.origin" in script
 
     def test_no_token_rejected(self, auth):
