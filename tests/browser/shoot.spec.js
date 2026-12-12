@@ -168,13 +168,20 @@ test('out-of-credits state explains the fix on mobile', async ({ page }) => {
   await snap(page, 'shoot-out-of-credits-phone');
 });
 
-test('a short balance suggests fewer shots; customise shows the live cost', async ({ page }) => {
+test('a short balance trims the pack to fit; customise shows the live cost', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await signedIn(page, 5);
   await page.goto('/shoot');
   await page.locator('#photo').setInputFiles(PRODUCT);
-  await expect(page.locator('#notice')).toContainText('needs 6 credits and you have 5');
+  // The 5 free trial credits cover 5 of the 6 shots, so Go works straight away.
+  await expect(page.locator('#costCredits')).toHaveText('5 credits');
+  await expect(page.locator('#balance')).toContainText('We picked 5 shots to fit');
+  await expect(page.locator('.tile[data-shot="portrait"]')).toBeHidden();
+  await expect(page.locator('#goBtn')).not.toHaveAttribute('aria-disabled', 'true');
   await page.locator('#advanced summary').click();
+  await page.getByRole('checkbox', { name: /Portrait ad/ }).check();
+  await expect(page.locator('#notice')).toContainText('needs 6 credits and you have 5');
+  await expect(page.locator('#balance')).not.toContainText('We picked');
   await page.getByRole('radio', { name: /^Ultra/ }).check();
   await expect(page.locator('#costCredits')).toHaveText('30 credits');
   await page.getByRole('radio', { name: /^High/ }).check();
@@ -208,6 +215,11 @@ for (const credits of [0, 5]) {
     await page.addInitScript(() => localStorage.setItem('cs_api_key', 'test-own-key'));
     await page.goto('/shoot');
     await page.locator('#photo').setInputFiles(PRODUCT);
+    if (credits) {
+      // The pack is trimmed to fit at first; ask for the full pack again.
+      await page.locator('#advanced summary').click();
+      await page.getByRole('checkbox', { name: /Portrait ad/ }).check();
+    }
     await expect(page.locator('#notice')).toContainText(credits ? 'needs 6 credits and you have 5' : 'out of credits');
     await expect(page.locator('#goBtn')).toHaveAttribute('aria-disabled', 'true');
   });
