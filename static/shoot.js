@@ -40,8 +40,26 @@
       state.me = response.ok ? await response.json() : null;
     } catch (_) { /* offline: keep the last known balance */ }
     state.loadingAccount = false;
+    fitPackToBalance();
     renderAccount();
     refresh();
+  }
+
+  // A new account's free credits can be fewer than the full pack costs.
+  // Instead of blocking Go, trim the pack to fit once and say so.
+  // Customise still lets them pick other shots.
+  const FIT_DROP_ORDER = ['portrait', 'story', 'square', 'hero', 'lifestyle'];
+  function fitPackToBalance() {
+    if (state.fitted || !state.me || state.pack || usesOwnKey()) return;
+    state.fitted = true;
+    const credits = state.me.credits_remaining;
+    if (credits < (options.tiers[selectedTier()] || 1) || packCost() <= credits) return;
+    for (const id of FIT_DROP_ORDER) {
+      if (packCost() <= credits) break;
+      const box = form.querySelector(`input[name="shots"][value="${id}"]`);
+      if (box) box.checked = false;
+    }
+    state.trimmed = selectedShots().length;
   }
 
   function renderAccount() {
@@ -80,7 +98,8 @@
     const balance = $('balance');
     if (state.me) {
       balance.hidden = false;
-      balance.textContent = `You have ${plural(state.me.credits_remaining, 'credit')}.`;
+      balance.textContent = `You have ${plural(state.me.credits_remaining, 'credit')}.`
+        + (state.trimmed ? ` We picked ${plural(state.trimmed, 'shot')} to fit. Change them under Customise.` : '');
     } else {
       balance.hidden = true;
     }
@@ -190,7 +209,10 @@
     const file = [...(event.clipboardData?.files || [])].find((item) => TYPES.includes(item.type));
     if (file && !state.starting && !ACTIVE.includes(state.pack?.status)) { event.preventDefault(); setFile(file); }
   });
-  form.addEventListener('change', (event) => { if (event.target.name !== 'image') refresh(); });
+  form.addEventListener('change', (event) => {
+    if (event.target.name === 'shots' || event.target.name === 'tier') state.trimmed = 0;
+    if (event.target.name !== 'image') refresh();
+  });
 
   // ── Go ───────────────────────────────────────────────────────────────
   form.addEventListener('submit', async (event) => {
