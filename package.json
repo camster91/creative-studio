@@ -10,7 +10,7 @@
     "lint": "node --check static/app.js"
   },
   "devDependencies": {
-    "@playwright/test": "^1.65.1",
+    "@playwright/test": "^1.66.0",
     "axe-core": "^4.14.1"
   }
 }
