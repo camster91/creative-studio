@@ -144,7 +144,7 @@
       goBtn.setAttribute('aria-label', 'Sign up free');
       goBtn.removeAttribute('aria-disabled');
     } else {
-      goLabel.textContent = block?.kind === 'photo' ? 'Add a photo, then press Go' : block?.kind === 'loading' ? 'Checking your balance…' : block ? 'One more thing before Go' : 'Ready when you are';
+      goLabel.textContent = block?.kind === 'photo' ? 'Add a photo, then press Go' : block?.kind === 'loading' ? 'Checking your balance…' : block ? 'One more thing before Go' : state.restored ? 'Your photo is still here. Press Go' : 'Ready when you are';
       goBtn.setAttribute('aria-label', 'Create my photoshoot');
       if (block) goBtn.setAttribute('aria-disabled', 'true');
       else goBtn.removeAttribute('aria-disabled');
@@ -171,6 +171,47 @@
   }
   function hideNotice() { notice.hidden = true; notice.dataset.kind = ''; }
 
+  // ── Keep a signed-out photo through sign-up ──────────────────────────
+  // The emailed sign-in link opens a fresh page, so a visitor who added a
+  // photo before signing up would land back on an empty form. Keep the photo
+  // and vibe in this browser only, and hand them back once they're signed in.
+  const DRAFT_KEY = 'shoot';
+  const DRAFT_TTL = 24 * 60 * 60 * 1000;
+  function draftStore(mode, work) {
+    return new Promise((resolve) => {
+      let open;
+      try { open = window.indexedDB.open('photogen', 1); } catch (_) { resolve(null); return; }
+      open.onupgradeneeded = () => open.result.createObjectStore('draft');
+      open.onerror = () => resolve(null);
+      open.onsuccess = () => {
+        const db = open.result;
+        try {
+          const tx = db.transaction('draft', mode);
+          const request = work(tx.objectStore('draft'));
+          tx.oncomplete = () => { db.close(); resolve(request.result ?? null); };
+          tx.onerror = () => { db.close(); resolve(null); };
+          tx.onabort = () => { db.close(); resolve(null); };
+        } catch (_) { db.close(); resolve(null); }
+      };
+    });
+  }
+  function saveDraft() {
+    if (state.me || state.loadingAccount || usesOwnKey() || !state.file) return Promise.resolve();
+    const draft = { file: state.file, name: state.file.name, vibe: selectedVibe(), saved: Date.now() };
+    return draftStore('readwrite', (store) => store.put(draft, DRAFT_KEY));
+  }
+  async function restoreDraft() {
+    if (!state.me) return;
+    const draft = await draftStore('readonly', (store) => store.get(DRAFT_KEY));
+    if (!draft) return;
+    await draftStore('readwrite', (store) => store.delete(DRAFT_KEY));
+    if (!(draft.file instanceof Blob) || Date.now() - draft.saved > DRAFT_TTL || state.file || state.pack) return;
+    const vibe = form.querySelector(`input[name="vibe"][value="${CSS.escape(String(draft.vibe))}"]`);
+    if (vibe) vibe.checked = true;
+    setFile(new File([draft.file], draft.name || 'product', { type: draft.file.type }));
+    if (state.file) { state.restored = true; refresh(); }
+  }
+
   // ── Photo ────────────────────────────────────────────────────────────
   function setFile(file) {
     if (!file || state.starting || ACTIVE.includes(state.pack?.status)) return;
@@ -194,7 +235,7 @@
     updateGo();
   }
 
-  photo.addEventListener('change', () => setFile(photo.files[0]));
+  photo.addEventListener('change', () => { state.restored = false; setFile(photo.files[0]); saveDraft(); });
   ['dragenter', 'dragover'].forEach((type) => drop.addEventListener(type, (event) => {
     event.preventDefault();
     drop.classList.add('dragging');
@@ -202,15 +243,18 @@
   ['dragleave', 'drop'].forEach((type) => drop.addEventListener(type, () => drop.classList.remove('dragging')));
   drop.addEventListener('drop', (event) => {
     event.preventDefault();
+    state.restored = false;
     setFile(event.dataTransfer.files[0]);
+    saveDraft();
   });
   document.addEventListener('paste', (event) => {
     if (event.target.closest('textarea, input:not([type="file"])')) return;
     const file = [...(event.clipboardData?.files || [])].find((item) => TYPES.includes(item.type));
-    if (file && !state.starting && !ACTIVE.includes(state.pack?.status)) { event.preventDefault(); setFile(file); }
+    if (file && !state.starting && !ACTIVE.includes(state.pack?.status)) { event.preventDefault(); state.restored = false; setFile(file); saveDraft(); }
   });
   form.addEventListener('change', (event) => {
     if (event.target.name === 'shots' || event.target.name === 'tier') state.trimmed = 0;
+    if (event.target.name === 'vibe') saveDraft();
     if (event.target.name !== 'image') refresh();
   });
 
@@ -218,7 +262,7 @@
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (state.starting || (state.pack && ACTIVE.includes(state.pack.status))) return;
-    if (state.block && state.block.kind === 'signin') { window.location.href = '/signup'; return; }
+    if (state.block && state.block.kind === 'signin') { await saveDraft(); window.location.href = '/signup'; return; }
     if (state.block) return; // the notice above the button already explains why
     if (!state.file) {
       showNotice('Add a product photo first, in step 1 above.', 'error');
@@ -239,6 +283,7 @@
       const response = await fetch('/api/shoot', { method: 'POST', headers: authHeaders(), body });
       const data = await response.json().catch(() => ({}));
       if (response.status === 202) {
+        state.restored = false;
         localStorage.setItem(PACK_KEY, data.pack_id);
         startPack(data);
         scrollTo($('results'));
@@ -428,6 +473,5 @@
   }
 
   refresh();
-  loadMe();
-  resume();
+  Promise.all([loadMe(), resume()]).then(restoreDraft);
 })();
