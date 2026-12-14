@@ -28,3 +28,20 @@ for (const viewport of viewports) {
     expect(overflow).toBeLessThanOrEqual(1);
   });
 }
+
+for (const viewport of viewports) {
+  test(`home ${viewport.name} leads with the free trial sign-up`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.goto('/');
+    const tryFree = page.locator('#heroTryFree');
+    await expect(tryFree).toBeVisible();
+    await expect(tryFree).toHaveText('Try it free');
+    await expect(tryFree).toHaveAttribute('href', '/signup');
+    await expect(page.locator('#heroSignIn')).toHaveAttribute('href', '/login');
+    await expect(page.locator('#heroTrialNote')).toContainText(/Start with \d+ free credits/);
+    if (viewport.name !== 'phone') await expect(tryFree).toBeInViewport();
+    await expect(page.locator('#waitlistForm')).toHaveCount(0);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(1);
+  });
+}

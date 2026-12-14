@@ -174,7 +174,7 @@ class TestWaitlistEndpoint:
 
 class TestLandingPageRebrand:
     """The static landing page should brand as Photogen (not Creative
-    Studio), have the waitlist form, and have OG card meta for social
+    Studio), point visitors at sign-up, and have OG card meta for social
     unfurling."""
 
     def _src(self):
@@ -206,14 +206,15 @@ class TestLandingPageRebrand:
         needle = dq + "https://photogen.ashbi.ca" + dq
         assert f'rel="canonical" href={needle}' in src
 
-    def test_waitlist_form_renders(self):
+    def test_waitlist_form_replaced_by_signup(self):
+        """The product is live, so the home page sends people to sign up
+        instead of a waitlist. /api/waitlist itself stays (tests above)."""
         src = self._src()
-        assert 'id="waitlistForm"' in src
-        assert 'id="waitlistEmail"' in src
-        assert 'id="waitlistSubmit"' in src
-        # JS posts to the endpoint — accept either quote style
-        sq = chr(39)
-        assert "fetch(" + sq + "/api/waitlist" + sq in src
+        assert 'id="waitlistForm"' not in src
+        assert "Join the waitlist" not in src
+        assert "/api/waitlist" not in src
+        assert 'id="get-started"' in src
+        assert src.count('href="/signup"') >= 2
 
     def test_photogen_in_footer(self):
         src = self._src()
@@ -239,6 +240,6 @@ class TestLandingPageRebrand:
             'id="showcase"',
             'id="pricing"',
             'id="faq"',
-            'id="waitlist"',
+            'id="get-started"',
         ):
             assert required in src, f"missing: {required}"

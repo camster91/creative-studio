@@ -322,6 +322,29 @@ class TestPageRoutes:
             html = c.get("/").get_data(as_text=True)
             assert 'name="viewport"' in html
 
+    def test_landing_has_try_free_cta_near_top(self):
+        """The hero's primary button sends visitors to /signup, with a
+        Sign in link beside it, and the trial size comes from the server
+        setting rather than a hard-coded number."""
+        with cs.app.test_client() as c:
+            html = c.get("/").get_data(as_text=True)
+            hero = html.split('id="heroSection"')[1].split('id="showcase"')[0]
+            assert '<a href="/signup" class="hero-btn" id="heroTryFree"' in hero
+            assert ">Try it free</a>" in hero
+            assert '<a href="/login" id="heroSignIn">Sign in</a>' in hero
+            assert f"Start with {cs._FREE_TRIAL_CREDITS} free credits" in hero
+            # The free-trial CTA comes before every other hero link.
+            assert hero.index('href="/signup"') < hero.index('href="/shoot"')
+            assert "{{" not in html
+            assert "Join the waitlist" not in html
+
+    def test_landing_trial_copy_follows_setting(self):
+        from flask import render_template
+        with cs.app.test_request_context():
+            html = render_template("landing.html", free_trial_credits=9)
+        assert "Start with 9 free credits" in html
+        assert "New accounts start with 9 free trial credits" in html
+
     def test_landing_has_photoshoot_primary_cta_and_fallbacks(self):
         with cs.app.test_client() as c:
             html = c.get("/").get_data(as_text=True)
