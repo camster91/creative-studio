@@ -157,6 +157,48 @@ for (const viewport of viewports.filter((v) => v.name !== 'tablet')) {
   });
 }
 
+test('a photo added before sign-up is still there after the emailed link signs you in', async ({ page }) => {
+  await page.route('**/signup', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Sign up</title><h1>Sign up</h1>' }));
+  await page.route('**/api/me', (route) => route.fulfill({ json: { email: 'a@b.co', credits_remaining: 5 } }));
+  await page.goto('/shoot');
+  await page.locator('#photo').setInputFiles(PRODUCT);
+  await page.getByRole('radio', { name: /Bold colour/ }).check();
+  await page.getByRole('button', { name: 'Sign up free', exact: true }).click();
+  await expect(page).toHaveURL(/\/signup$/);
+
+  // The emailed link signs them in, then sends them back to the photoshoot.
+  await page.evaluate(() => localStorage.setItem('photogen_session', 'browser-test-session'));
+  await page.goto('/shoot');
+  await expect(page.locator('#dropFilled')).toBeVisible();
+  await expect(page.locator('#photoName')).toHaveText('yuzu-can-studio.webp');
+  await expect(page.locator('input[name="vibe"][value="bold"]')).toBeChecked();
+  await expect(page.locator('#goLabel')).toHaveText('Your photo is still here. Press Go');
+  await expect(page.locator('#goBtn')).not.toHaveAttribute('aria-disabled', 'true');
+  await expectAccessible(page);
+
+  // It's handed back once, then forgotten.
+  await page.reload();
+  await expect(page.locator('#accountLink')).toContainText('5 credits');
+  await expect(page.locator('#dropEmpty')).toBeVisible();
+  await expect(page.locator('#goLabel')).toHaveText('Add a photo, then press Go');
+});
+
+test('a signed-in visit never keeps a copy of the photo', async ({ page }) => {
+  await signedIn(page, 20);
+  await page.goto('/shoot');
+  await page.locator('#photo').setInputFiles(PRODUCT);
+  await expect(page.locator('#goLabel')).toHaveText('Ready when you are');
+  const saved = await page.evaluate(() => new Promise((resolve) => {
+    const open = indexedDB.open('photogen', 1);
+    open.onupgradeneeded = () => open.result.createObjectStore('draft');
+    open.onsuccess = () => {
+      const request = open.result.transaction('draft').objectStore('draft').get('shoot');
+      request.onsuccess = () => { open.result.close(); resolve(request.result ?? null); };
+    };
+  }));
+  expect(saved).toBeNull();
+});
+
 test('out-of-credits state explains the fix on mobile', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await signedIn(page, 0);
