@@ -14,13 +14,23 @@ def create_blueprint(
     current_session: Callable[[], dict | None],
     auth_db: Callable,
     signup_enabled: Callable[[], bool] = lambda: True,
+    free_trial_credits: int = 5,
+    magic_link_minutes: int = 60,
+    session_days: int = 7,
 ) -> Blueprint:
     blueprint = Blueprint("account", __name__)
+    # Real limits for the sign-up and sign-in copy, so the pages never
+    # promise a different trial size or link lifetime than the server gives.
+    page_context = {
+        "free_trial_credits": free_trial_credits,
+        "magic_link_minutes": magic_link_minutes,
+        "session_days": session_days,
+    }
 
     @blueprint.route("/signup", methods=["GET", "POST"])
     def signup_page():
         if request.method == "GET":
-            return render_template("signup.html")
+            return render_template("signup.html", **page_context)
 
         if not signup_enabled():
             return jsonify({"error": "Signup is temporarily unavailable"}), 503
@@ -39,7 +49,7 @@ def create_blueprint(
     @blueprint.route("/login", methods=["GET", "POST"])
     def login_page():
         if request.method == "GET":
-            return render_template("login.html")
+            return render_template("login.html", **page_context)
 
         data = request.json or {}
         token = (data.get("token") or "").strip()

@@ -76,7 +76,25 @@ class TestMagicLinkSignup:
         client = auth.app.test_client()
         r = client.get("/signup")
         assert r.status_code == 200
-        assert "<h1>Sign Up</h1>" in r.get_data(as_text=True)
+        assert 'id="signup-title"' in r.get_data(as_text=True)
+
+    def test_signup_page_states_the_real_trial(self, auth):
+        """The trial size and link lifetime on the page come from the
+        server settings, so the copy can't drift from what users get."""
+        html = auth.app.test_client().get("/signup").get_data(as_text=True)
+        assert f"Start free with {auth._FREE_TRIAL_CREDITS} credits" in html
+        assert f"expires in {auth._MAGIC_LINK_MINUTES} minutes" in html
+        assert "No card." in html
+        assert 'href="/login"' in html
+
+    def test_one_credit_copy_matches_weights(self):
+        """Sign-up copy says Fast and Balanced images cost 1 credit."""
+        from creative_studio_app.billing import CREDIT_WEIGHT_BY_TIER
+
+        signup = (REPO / "templates" / "signup.html").read_text()
+        assert "A Fast or Balanced image uses 1 credit" in signup
+        assert CREDIT_WEIGHT_BY_TIER["fast"] == 1
+        assert CREDIT_WEIGHT_BY_TIER["balanced"] == 1
 
     def test_two_signups_same_email_both_succeed(self, auth):
         """The second signup creates a new token; neither conflicts
@@ -140,7 +158,44 @@ class TestMagicLinkLogin:
         client = auth.app.test_client()
         r = client.get("/login")
         assert r.status_code == 200
-        assert "<h1>Login</h1>" in r.get_data(as_text=True)
+        assert '<h1 id="signin-title">Sign in</h1>' in r.get_data(as_text=True)
+
+    def test_login_page_can_email_a_new_link(self, auth):
+        """Returning users need a way to get a fresh link from /login,
+        not only a box to paste a token into."""
+        html = auth.app.test_client().get("/login").get_data(as_text=True)
+        assert 'type="email"' in html
+        assert "PhotogenAuth.linkRequestForm" in html
+        assert 'id="token-input"' in html  # manual paste still works
+        assert 'href="/signup"' in html
+        assert f"{auth._SESSION_DAYS} days" in html
+        script = (REPO / "static" / "auth.js").read_text()
+        assert "fetch('/signup'" in script
+        assert "fetch('/login'" in script
+        assert "localStorage.setItem(SESSION_KEY" in script
+        assert "var SESSION_KEY = 'photogen_session';" in script
+
+    def test_signup_post_sends_link_to_returning_email(self, auth):
+        """/login reuses POST /signup; a returning user keeps their
+        account and credits rather than getting a second trial."""
+        client = auth.app.test_client()
+        first = client.post("/signup", json={"email": "back@ashbi.ca"}).get_json()["token"]
+        assert client.post("/login", json={"token": first}).status_code == 200
+        again = client.post("/signup", json={"email": "back@ashbi.ca"}).get_json()["token"]
+        r = client.post("/login", json={"token": again})
+        assert r.status_code == 200
+        assert r.get_json()["credits_remaining"] == auth._FREE_TRIAL_CREDITS
+        with auth._auth_db() as db:
+            count = db.execute(
+                "SELECT COUNT(*) FROM users WHERE email = ?", ("back@ashbi.ca",)
+            ).fetchone()[0]
+        assert count == 1
+
+    def test_return_paths_are_same_site_allowlist(self):
+        """After sign-in we only send people to known app pages."""
+        script = (REPO / "static" / "auth.js").read_text()
+        assert "var RETURN_PATHS = ['/shoot', '/settings/billing'];" in script
+        assert "ref.origin !== window.location.origin" in script
 
     def test_no_token_rejected(self, auth):
         client = auth.app.test_client()

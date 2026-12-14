@@ -1,0 +1,108 @@
+/* Sign-up and sign-in pages. Builds on the tokens in app.css. */
+
+.auth {
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 64px 24px 48px;
+}
+
+.auth h1 {
+  font-size: var(--t-hero);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  margin: 0 0 12px;
+}
+
+.auth-back { font-size: var(--t-body); margin-bottom: 32px; }
+
+.auth-lede {
+  color: var(--text-2);
+  font-size: var(--t-head);
+  margin: 0 0 20px;
+}
+
+.auth-points {
+  list-style: none;
+  margin: 0 0 28px;
+  padding: 16px 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  display: grid;
+  gap: 10px;
+}
+.auth-points li {
+  color: var(--text-2);
+  padding-left: 22px;
+  position: relative;
+}
+.auth-points li::before {
+  content: "";
+  position: absolute;
+  left: 2px; top: 0.45em;
+  width: 10px; height: 6px;
+  border-left: 2px solid var(--accent);
+  border-bottom: 2px solid var(--accent);
+  transform: rotate(-45deg);
+}
+.auth-points strong { color: var(--text); }
+
+.auth-form { display: grid; gap: 8px; margin: 0 0 16px; }
+.auth-form label { font-weight: 600; font-size: var(--t-body); }
+.auth-form input {
+  width: 100%;
+  padding: 12px 14px;
+  font-size: 16px; /* 16px stops iOS zooming into the field */
+  color: var(--text);
+  background: var(--bg-input);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-sm);
+}
+.auth-form input:focus { border-color: var(--border-focus); outline: none; box-shadow: 0 0 0 3px var(--accent-glow); }
+.auth-form input[aria-invalid="true"] { border-color: var(--danger); }
+
+.auth-error {
+  color: var(--danger);
+  font-size: var(--t-body);
+  min-height: 0;
+  margin: 0;
+}
+.auth-error:empty { display: none; }
+
+.auth-btn {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 13px 16px;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 700;
+  color: #151515; /* dark text on the orange accent keeps AA contrast */
+  background: var(--accent);
+  border-radius: var(--r-sm);
+}
+.auth-btn:hover { background: var(--accent-hover); text-decoration: none; }
+.auth-btn:disabled { opacity: 0.6; cursor: progress; }
+.auth-btn--quiet { color: var(--text); background: var(--surface-2); border: 1px solid var(--border-strong); }
+.auth-btn--quiet:hover { background: var(--bg-hover); }
+
+.auth-alt { color: var(--text-2); font-size: var(--t-body); margin: 12px 0 0; }
+.auth-note { color: var(--text-2); font-size: var(--t-body); margin: 12px 0 0; }
+.auth-note:empty { display: none; }
+
+.auth-linkbtn {
+  color: var(--accent);
+  font-size: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.auth-linkbtn:disabled { color: var(--text-3); cursor: default; }
+
+.auth-sent:focus, #signed-in:focus { outline: none; }
+
+.auth-token { margin-top: 28px; border-top: 1px solid var(--border); padding-top: 16px; }
+.auth-token summary { cursor: pointer; color: var(--text-2); font-size: var(--t-body); }
+.auth-token .auth-form { margin-top: 12px; }
+
+.auth-legal { margin-top: 40px; font-size: var(--t-foot); color: var(--text-3); }
+.auth-legal a { color: var(--text-3); }

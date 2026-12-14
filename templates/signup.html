@@ -3,42 +3,57 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Sign Up — Photogen</title>
+<title>Sign up free — Photogen</title>
+<meta name="description" content="Create a free Photogen account with {{ free_trial_credits }} trial credits. No card and no password: we email you a sign-in link.">
 <link rel="stylesheet" href="/static/app.css">
-<style>
-  body { font: 16px/1.5 -apple-system, system-ui, sans-serif; max-width: 420px; margin: 80px auto; padding: 0 24px; color: var(--text, #1a1a1a); background: var(--bg, #fafafa); }
-  h1 { font-size: 28px; margin: 0 0 8px; }
-  p { color: var(--text-2, #333); font-size: 14px; margin: 0 0 24px; }
-  input { width: 100%; padding: 12px 14px; border: 1px solid var(--border, #ccc); border-radius: 8px; font-size: 16px; margin-bottom: 16px; box-sizing: border-box; }
-  button { width: 100%; padding: 12px; background: var(--accent, #6c63ff); color: #fff; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; }
-  .result { margin-top: 24px; font-size: 14px; color: var(--text-2); padding: 16px; background: var(--surface, #f5f5f5); border-radius: 8px; word-break: break-all; }
-  .result code { font: 13px ui-monospace, SF Mono, monospace; display: block; margin-top: 8px; word-break: break-all; }
-  .back { margin-bottom: 24px; font-size: 14px; }
-  a { color: var(--accent, #6c63ff); }
-</style>
+<link rel="stylesheet" href="/static/auth.css">
 </head>
-<body>
-<p class="back"><a href="/">&larr; Photogen</a></p>
-<h1>Sign Up</h1>
-<p>Enter your email to get a magic link. No password needed.</p>
-<form id="form">
-  <input type="email" id="email" name="email" required placeholder="you@brand.com" aria-label="Email">
-  <button type="submit">Get magic link</button>
-</form>
-<div id="result" class="result" hidden>
-  <p>Check your inbox and open the single-use sign-in link. It expires in 60 minutes.</p>
-</div>
+<body class="auth-page">
+<main class="auth">
+  <p class="auth-back"><a href="/">&larr; Photogen</a></p>
+
+  <section id="request" aria-labelledby="signup-title">
+    <h1 id="signup-title">Start free with {{ free_trial_credits }} credits</h1>
+    <p class="auth-lede">Upload one product photo and get studio, lifestyle and ad-ready shots sized for every channel.</p>
+    <ul class="auth-points">
+      <li><strong>{{ free_trial_credits }} free credits</strong> to start. A Fast or Balanced image uses 1 credit.</li>
+      <li><strong>No card.</strong> You only pay if you pick a plan later.</li>
+      <li><strong>No password.</strong> We email you a sign-in link.</li>
+    </ul>
+    <form id="form" class="auth-form" novalidate>
+      <label for="email">Work email</label>
+      <input type="email" id="email" name="email" required autocomplete="email" placeholder="you@brand.com" aria-describedby="error">
+      <p id="error" class="auth-error" role="alert"></p>
+      <button type="submit" id="submit" class="auth-btn">Email me my sign-in link</button>
+    </form>
+    <p class="auth-alt">Already have an account? <a href="/login">Sign in</a></p>
+  </section>
+
+  <section id="sent" class="auth-sent" hidden aria-labelledby="sent-title" tabindex="-1">
+    <h1 id="sent-title">Check your inbox</h1>
+    <p class="auth-lede">We sent a sign-in link to <strong id="sent-email"></strong>. Open it on this device to start your first photoshoot. The link works once and expires in {{ magic_link_minutes }} minutes.</p>
+    <p class="auth-alt">Nothing yet? Check spam or promotions, or <button type="button" class="auth-linkbtn" id="resend">send another link</button>.</p>
+    <p class="auth-alt"><button type="button" class="auth-linkbtn" id="change">Use a different email</button></p>
+    <p id="resend-status" class="auth-note" role="status"></p>
+  </section>
+
+  <p class="auth-legal"><a href="/privacy">Privacy</a> &middot; <a href="/terms">Terms</a></p>
+</main>
+<script src="/static/auth.js"></script>
 <script>
-document.getElementById('form').addEventListener('submit', async function(e) {
-  e.preventDefault();
-  var email = document.getElementById('email').value.trim();
-  var r = await fetch('/signup', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({email:email})});
-  var body = await r.json();
-  if (r.ok) {
-    document.getElementById('result').hidden = false;
-  } else {
-    alert(body.error || 'Error signing up');
-  }
+PhotogenAuth.rememberReturnPath();
+PhotogenAuth.linkRequestForm({
+  form: document.getElementById('form'),
+  email: document.getElementById('email'),
+  button: document.getElementById('submit'),
+  error: document.getElementById('error'),
+  idleLabel: 'Email me my sign-in link',
+  request: document.getElementById('request'),
+  sent: document.getElementById('sent'),
+  sentEmail: document.getElementById('sent-email'),
+  resend: document.getElementById('resend'),
+  change: document.getElementById('change'),
+  resendStatus: document.getElementById('resend-status'),
 });
 </script>
 </body>
