@@ -14,6 +14,7 @@ def create_blueprint(
     current_session: Callable[[], dict | None],
     auth_db: Callable,
     signup_enabled: Callable[[], bool] = lambda: True,
+    rate_limited: Callable = lambda view: view,
     free_trial_credits: int = 5,
     magic_link_minutes: int = 60,
     session_days: int = 7,
@@ -31,7 +32,11 @@ def create_blueprint(
     def signup_page():
         if request.method == "GET":
             return render_template("signup.html", **page_context)
+        return send_signup_link()
 
+    # Each POST sends an email, so it shares the app's per-IP rate limit.
+    @rate_limited
+    def send_signup_link():
         if not signup_enabled():
             return jsonify({"error": "Signup is temporarily unavailable"}), 503
 

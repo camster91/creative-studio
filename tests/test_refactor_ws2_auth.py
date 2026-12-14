@@ -88,11 +88,11 @@ class TestMagicLinkSignup:
         assert 'href="/login"' in html
 
     def test_one_credit_copy_matches_weights(self):
-        """Sign-up copy says Fast and Balanced images cost 1 credit."""
+        """Sign-up copy says a Standard (balanced) image costs 1 credit."""
         from creative_studio_app.billing import CREDIT_WEIGHT_BY_TIER
 
         signup = (REPO / "templates" / "signup.html").read_text()
-        assert "A Fast or Balanced image uses 1 credit" in signup
+        assert "A Standard image uses 1 credit" in signup
         assert CREDIT_WEIGHT_BY_TIER["fast"] == 1
         assert CREDIT_WEIGHT_BY_TIER["balanced"] == 1
 

@@ -226,7 +226,9 @@ class TestByokGate:
             assert r.status_code == 402
             body = r.get_json()
             assert body["error"] == "BYOK or sign-in required"
-            assert "Gemini API key" in body["message"]
+            # /shoot has no key field, so the message points to sign-up instead.
+            assert "sign" in body["message"].lower()
+            assert "sidebar" not in body["message"]
 
     def test_user_key_passes_gate(self, monkeypatch):
         """When X-API-Key is sent, _get_api_key returns it (even without fallback)."""

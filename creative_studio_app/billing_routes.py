@@ -42,7 +42,7 @@ def create_blueprint(
                     "label": plan["label"],
                     "monthly_credits": plan["monthly_credits"],
                     "price_id_configured": bool(price_id),
-                    "price_display": plan["default_price"] if not price_id else "configured",
+                    "price_display": plan["default_price"],
                 }
             )
         return jsonify(

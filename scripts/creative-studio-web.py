@@ -275,9 +275,8 @@ def _require_api_key(credits: int = 1) -> tuple:
 
     # No key, no credits — return 402
     message = (
-        "Add your Gemini API key in the editor sidebar, "
-        "or sign up for a free Photogen account and use one of your 5 trial credits. "
-        "We don't store or train on your key — cost is billed directly to your Google account."
+        f"Sign up for a free Photogen account to get {_FREE_TRIAL_CREDITS} trial credits, "
+        "or sign in if you already have one."
     )
     error = "BYOK or sign-in required"
     if sess and sess.get("credits_remaining", 0) == 0:
@@ -285,14 +284,12 @@ def _require_api_key(credits: int = 1) -> tuple:
         if _has_subscription(sess["user_id"]):
             message = (
                 "You've used all of this billing period's plan credits. "
-                "They reset when your plan renews. "
-                "Add your own Gemini API key in the editor sidebar to keep going."
+                "They reset when your plan renews."
             )
         else:
             message = (
-                "Your 5 free trial credits are used up. "
-                "Choose a plan in Settings → Billing, or add your own Gemini API key in the editor sidebar to keep going. "
-                "We don't store or train on your key — cost is billed directly to your Google account."
+                "Your free trial credits are used up. "
+                "Choose a plan in Settings → Billing to keep going."
             )
     return None, (
         jsonify({
@@ -324,7 +321,7 @@ def _require_access():
     return (
         jsonify({
             "error": "BYOK or sign-in required",
-            "message": "Add your Gemini API key in the editor sidebar, or sign in.",
+            "message": "Please sign in to keep going.",
         }),
         402,
     )
@@ -1963,6 +1960,7 @@ app.register_blueprint(
         signup_enabled=lambda: os.environ.get(
             "CREATIVE_SIGNUP_ENABLED", "true"
         ).lower() in ("1", "true", "yes"),
+        rate_limited=rate_limited,
         free_trial_credits=_FREE_TRIAL_CREDITS,
         magic_link_minutes=_MAGIC_LINK_MINUTES,
         session_days=_SESSION_DAYS,
