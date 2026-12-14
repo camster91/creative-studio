@@ -142,12 +142,13 @@ class TestBillingPlans:
         body = mod_off.app.test_client().get("/api/billing/plans").get_json()
         for p in body["plans"]:
             assert p["price_id_configured"] is False
-            assert p["price_display"] != "configured"
+            assert p["price_display"].startswith("$")
         mod_on = _load_module(tmp_path, stripe_configured=True)
         body2 = mod_on.app.test_client().get("/api/billing/plans").get_json()
         for p in body2["plans"]:
             assert p["price_id_configured"] is True
-            assert p["price_display"] == "configured"
+            # The card shows the real price, never the word "configured".
+            assert p["price_display"].startswith("$")
 
     def test_plan_labels_match_catalog(self, cs):
         body = cs.app.test_client().get("/api/billing/plans").get_json()

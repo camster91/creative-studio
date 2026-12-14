@@ -204,7 +204,7 @@ test('out-of-credits state explains the fix on mobile', async ({ page }) => {
   await signedIn(page, 0);
   await page.goto('/shoot');
   await expect(page.locator('#notice')).toContainText('You\'re out of credits');
-  await expect(page.locator('#notice a')).toHaveAttribute('href', '/billing');
+  await expect(page.locator('#notice a')).toHaveAttribute('href', '/settings/billing');
   await expect(page.locator('#goBtn')).toHaveAttribute('aria-disabled', 'true');
   await expectAccessible(page);
   await snap(page, 'shoot-out-of-credits-phone');

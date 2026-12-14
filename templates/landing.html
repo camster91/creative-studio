@@ -192,7 +192,7 @@
           </ul>
         </div>
       </div>
-      <p class="pricing-sub">New accounts start with {{ free_trial_credits }} free trial credits. Prefer to pay Google directly? Add your own Gemini API key and generations don't use credits. Plans are subject to the <a href="/terms">Terms of Service</a>.</p>
+      <p class="pricing-sub">New accounts start with {{ free_trial_credits }} free trial credits. Plans are subject to the <a href="/terms">Terms of Service</a>.</p>
     </div>
   </div>
 
@@ -212,10 +212,6 @@
         <details class="faq-item">
           <summary>Where do my photos go?</summary>
           <p>Your account and photoshoot records are stored in Photogen's owner-scoped application database. The product photo you upload is sent to the configured image provider to make your shots. See the Privacy page for the current data flow and retention description.</p>
-        </details>
-        <details class="faq-item">
-          <summary>What about my API key — is it safe?</summary>
-          <p>Your Gemini key is stored in your browser's local storage and sent with generation requests. The public deployment requires either a valid key or an eligible signed-in trial credit; it does not silently expose the server key.</p>
         </details>
         <details class="faq-item">
           <summary>Can I run this on my own infrastructure?</summary>

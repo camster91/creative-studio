@@ -66,7 +66,7 @@
     const link = $('accountLink');
     if (state.me) {
       const credits = state.me.credits_remaining;
-      link.href = '/billing';
+      link.href = '/settings/billing';
       link.innerHTML = `<span class="credit-dot${credits < 6 ? ' low' : ''}" aria-hidden="true"></span>${escapeHtml(plural(credits, 'credit'))}`;
       link.setAttribute('aria-label', `${plural(credits, 'credit')} left. Manage plan`);
     } else {
@@ -123,11 +123,11 @@
     } else if (!shots.length) {
       block = { kind: 'shots', html: 'Choose at least one shot under <strong>Customise</strong>.' };
     } else if (state.me && state.me.credits_remaining === 0 && !usesOwnKey()) {
-      block = { kind: 'credits', html: 'You\'re out of credits. Add credits to keep shooting. <a href="/billing">See plans</a>' };
+      block = { kind: 'credits', html: 'You\'re out of credits. Add credits to keep shooting. <a href="/settings/billing">See plans</a>' };
     } else if (state.me && state.me.credits_remaining < cost && !usesOwnKey()) {
       block = {
         kind: 'credits',
-        html: `This pack needs ${plural(cost, 'credit')} and you have ${state.me.credits_remaining}. Choose fewer shots under <strong>Customise</strong>, or add credits. <a href="/billing">See plans</a>`,
+        html: `This pack needs ${plural(cost, 'credit')} and you have ${state.me.credits_remaining}. Choose fewer shots under <strong>Customise</strong>, or add credits. <a href="/settings/billing">See plans</a>`,
       };
     } else if (!state.file) {
       block = { kind: 'photo', html: '' };
@@ -302,10 +302,12 @@
   function showError(status, data) {
     const message = escapeHtml(data.message || data.error || 'Something went wrong. You weren\'t charged.');
     if (status === 402) {
-      showNotice(`${message} <a href="/billing">See plans</a>`, 'error');
+      showNotice(`${message} <a href="/settings/billing">See plans</a>`, 'error');
       loadMe();
     } else if (status === 401) {
       showNotice(`${message} <a href="/signup">Sign up free</a>`, 'error');
+    } else if (status === 429 && data.limit) {
+      showNotice('Photogen is at today\'s shoot limit. Please try again tomorrow. You weren\'t charged.', 'error');
     } else if (status === 429) {
       showNotice('You\'re going a little fast. Wait a minute and try again. You weren\'t charged.', 'error');
     } else {
